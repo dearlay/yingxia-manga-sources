@@ -1,1 +1,16 @@
-[{"description": "漫蛙吧韩漫源，封面/章节图 AES 解密，2026-12-16 实测6本书可搜可读", "fileName": "manwaba.js", "key": "manwaba_kevin", "name": "漫蛙吧", "version": "1.0.4"}, {"description": "SM涩漫源，由SM.py转换，游客自动token，图片XOR解密，23分类，2026-12-16实测6本书可搜可读", "fileName": "sm.js", "key": "sm_seman_kevin", "name": "SM涩漫", "version": "1.0.2"}]
+[
+  {
+    "description": "漫蛙吧韩漫源，封面/章节图 AES 解密，2026-12-16 实测6本书可搜可读",
+    "fileName": "manwaba.js",
+    "key": "manwaba_kevin",
+    "name": "漫蛙吧",
+    "version": "1.0.5"
+  },
+  {
+    "description": "SM涩漫源，由SM.py转换，游客自动token，图片XOR解密，23分类，2026-12-16实测6本书可搜可读",
+    "fileName": "sm.js",
+    "key": "sm_seman_kevin",
+    "name": "SM涩漫",
+    "version": "1.0.3"
+  }
+]

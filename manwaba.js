@@ -16,7 +16,7 @@ class ManWaBaKevin extends ComicSource {
   // unique id of the source
   key = "manwaba_kevin";
 
-  version = "1.0.4";
+  version = "1.0.5";
 
   minAppVersion = "1.6.0";
 
@@ -117,12 +117,25 @@ class ManWaBaKevin extends ComicSource {
     return typeof ImageLoadingConfig === "function" ? new ImageLoadingConfig(config) : config;
   }
 
+  coverUrl(url) {
+    // 封面字段直接写代理明文地址：绕开映匣 thumbnailHeaders 丢弃 onResponse，
+    // 且换缓存键，避免真机已缓存的失败占位图继续命中。
+    let u = this.normalizeImageUrl(url);
+    if (!u) return "";
+    let proxy = "";
+    try { proxy = String(this.loadSetting("coverProxy") || "").trim().replace(/\/+$/, ""); } catch (e) {}
+    if (!proxy) proxy = "https://cover-proxy.dearlayphone.workers.dev";
+    if (proxy === "none" || proxy === "off") return u;
+    if (u.startsWith(proxy)) return u;
+    return proxy + "/cover?src=manwa&u=" + encodeURIComponent(u);
+  }
+
   parseComic(c) {
     return new Comic({
       id: String(c.id || ""),
       title: c.title || "未知标题",
       subTitle: c.author || "",
-      cover: this.normalizeImageUrl(c.pic || c.cover || c.image || ""),
+      cover: this.coverUrl(c.pic || c.cover || c.image || ""),
       tags: String(c.tags || "").split(",").filter(t => t),
       description: c.intro || c.description || "",
       sourceKey: this.key,
@@ -186,7 +199,7 @@ class ManWaBaKevin extends ComicSource {
       return new ComicDetails({
         title: String(data.title || ""),
         subTitle: String(data.author || ""),
-        cover: this.normalizeImageUrl(data.cover || data.pic || ""),
+        cover: this.coverUrl(data.cover || data.pic || ""),
         tags: {
           "类型": String(data.tags || "").split(",").filter(t => t),
           "状态": data.status == 0 ? "连载中" : "已完结",
@@ -230,8 +243,9 @@ class ManWaBaKevin extends ComicSource {
       if (!proxy) proxy = "https://cover-proxy.dearlayphone.workers.dev";
       if (proxy === "none" || proxy === "off") proxy = "";
       if (proxy) {
+        let u = this.normalizeImageUrl(url);
         return {
-          url: proxy + "/cover?src=manwa&u=" + encodeURIComponent(this.normalizeImageUrl(url)),
+          url: u.startsWith(proxy) ? u : proxy + "/cover?src=manwa&u=" + encodeURIComponent(u),
           headers: { "User-Agent": this.headers["User-Agent"] },
         };
       }

@@ -9,7 +9,7 @@
 class SMSemanKevin extends ComicSource {
   name = "SM涩漫";
   key = "sm_seman_kevin";
-  version = "1.0.2";
+  version = "1.0.3";
   minAppVersion = "1.6.0";
   url = "https://cdn.jsdelivr.net/gh/dearlay/yingxia-manga-sources@main/sm.js";
 
@@ -200,13 +200,25 @@ class SMSemanKevin extends ComicSource {
     return this.marks(item).filter(m => !this.blockWords.some(w => m.toLowerCase().includes(w)));
   }
 
+  coverUrl(url) {
+    let u = String(url || "").trim();
+    if (!u) return "";
+    if (u.startsWith("//")) u = "https:" + u;
+    let proxy = "";
+    try { proxy = String(this.loadSetting("coverProxy") || "").trim().replace(/\/+$/, ""); } catch (e) {}
+    if (!proxy) proxy = "https://cover-proxy.dearlayphone.workers.dev";
+    if (proxy === "none" || proxy === "off") return u;
+    if (u.startsWith(proxy)) return u;
+    return proxy + "/cover?src=sm&u=" + encodeURIComponent(u);
+  }
+
   parseComic(item) {
     let count = parseInt(item.zhangjieNum) || 0;
     return new Comic({
       id: String(item.id || ""),
       title: String(item.title || "未知标题"),
       subTitle: count > 0 ? `${count}话` : "",
-      cover: String(item.imgurl || ""),
+      cover: this.coverUrl(item.imgurl || ""),
       tags: this.cleanMarks(item),
       description: String(item.miaoshu || ""),
       sourceKey: this.key,
@@ -343,7 +355,7 @@ class SMSemanKevin extends ComicSource {
       return new ComicDetails({
         title: String(item.title || ""),
         subTitle: `${chapterList.length}话`,
-        cover: String(item.imgurl || ""),
+        cover: this.coverUrl(item.imgurl || ""),
         tags: {
           "标签": this.cleanMarks(item),
           "状态": item.manhuaState ? [String(item.manhuaState)] : [],
@@ -367,8 +379,9 @@ class SMSemanKevin extends ComicSource {
       if (!proxy) proxy = "https://cover-proxy.dearlayphone.workers.dev";
       if (proxy === "none" || proxy === "off") proxy = "";
       if (proxy) {
+        let u = String(url || "");
         return {
-          url: proxy + "/cover?src=sm&u=" + encodeURIComponent(String(url || "")),
+          url: u.startsWith(proxy) ? u : proxy + "/cover?src=sm&u=" + encodeURIComponent(u),
           headers: { "User-Agent": this.ua },
         };
       }

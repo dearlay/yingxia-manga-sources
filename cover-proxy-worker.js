@@ -6,8 +6,8 @@
 const ALLOW = [
   (h) => h === "tu.mwzu.cc" || h.endsWith(".mwzu.cc"),
   (h) => h === "mwtuyi.cc" || h.endsWith(".mwtuyi.cc"),
-  (h) => h === "tu.mhttu.cc" || h.endsWith(".mhttu.cc"),
-  (h) => /^cdn[a-z0-9-]*\.bahfn\.cn$/i.test(h),
+  (h) => h === "mhttu.cc" || h.endsWith(".mhttu.cc"),
+  (h) => h === "bahfn.cn" || h.endsWith(".bahfn.cn"),
 ];
 const MANWA_KEY = "0B6666A0-BB59-1381-B746-a0E4C9AC";
 const SM_KEY = "2019ysapp7527";
