@@ -9,7 +9,7 @@
 class SMSemanKevin extends ComicSource {
   name = "SM涩漫";
   key = "sm_seman_kevin";
-  version = "1.0.1";
+  version = "1.0.2";
   minAppVersion = "1.6.0";
   url = "https://cdn.jsdelivr.net/gh/dearlay/yingxia-manga-sources@main/sm.js";
 
@@ -40,9 +40,9 @@ class SMSemanKevin extends ComicSource {
       default: "",
     },
     coverProxy: {
-      title: "封面解密代理地址（留空直连，映匣修复封面解密后可留空）",
+      title: "封面解密代理地址（默认已填，填 none 直连）",
       type: "input",
-      default: "",
+      default: "https://cover-proxy.dearlayphone.workers.dev",
     },
   };
 
@@ -364,6 +364,8 @@ class SMSemanKevin extends ComicSource {
       // 映匣封面路径丢弃 onResponse，加密封面真机占位；填了封面解密代理则改走代理返回明文图。
       let proxy = "";
       try { proxy = String(this.loadSetting("coverProxy") || "").trim().replace(/\/+$/, ""); } catch (e) {}
+      if (!proxy) proxy = "https://cover-proxy.dearlayphone.workers.dev";
+      if (proxy === "none" || proxy === "off") proxy = "";
       if (proxy) {
         return {
           url: proxy + "/cover?src=sm&u=" + encodeURIComponent(String(url || "")),
