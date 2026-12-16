@@ -4,8 +4,11 @@
 // 「来源 › 漫画 › 漫画源 › 按地址添加」里填 .js 网址安装；
 // 不要从点播源页用「从文件添加」导入——映匣会把单文件 .js 当点播蜘蛛，
 // 甚至误判为 TXT 直播列表（2026-12-16 实测进直播的根因）。
-// 2026-12-16 实测：搜索、详情、章节、图片接口可用；章节图片为 AES-256-CBC 加密，
-// 首 16 字节为 IV，解密后为 WebP。映匣运行时支持 Convert.decryptAesCbc 与 onResponse。
+// 2026-12-16 实测：搜索、详情、章节、图片接口可用；封面与章节图片均为 AES-256-CBC 加密，
+// 首 16 字节为 IV，解密后为 JPEG/WebP。章节图走 onImageLoad 的 onResponse 解密（映匣已支持）；
+// 封面走 onThumbnailLoad 的 onResponse 解密——注意：映匣当前版本 thumbnailHeaders 只取
+// url+headers、丢弃 onResponse（prelude.js 实查），封面解密需映匣修复该路径后才生效，
+// 本源已按 Venera 规范完整声明，映匣一修复即自动恢复，无需再改源。
 class ManWaBaKevin extends ComicSource {
   // name of the source
   name = "漫蛙吧";
@@ -13,12 +16,12 @@ class ManWaBaKevin extends ComicSource {
   // unique id of the source
   key = "manwaba_kevin";
 
-  version = "1.0.1";
+  version = "1.0.2";
 
   minAppVersion = "1.6.0";
 
-  // update url（托管后填本文件的 .js 地址；留空表示不自动更新）
-  url = "";
+  // update url
+  url = "https://cdn.jsdelivr.net/gh/dearlay/yingxia-manga-sources@main/manwaba.js";
 
   apiHosts = [
     "https://manwali.cc/api",
@@ -75,7 +78,9 @@ class ManWaBaKevin extends ComicSource {
     let v = String(url || "").trim();
     if (!v) return "";
     if (v.startsWith("//")) v = "https:" + v;
-    return v.replace(/^(https?:\/\/)(?:www\.)?(?:mwtuyi\.cc|tu\.mhttu\.cc)/i, "https://tu.mwzu.cc");
+    // 封面接口返回 IP:端口地址（https://52.128.238.250:5367/...），iOS 对 IP 证书/ATS 易拦截，
+    // 统一归一到图片域名 tu.mwzu.cc（同路径实测 200，内容一致）。
+    return v.replace(/^https?:\/\/(?:www\.)?(?:mwtuyi\.cc|tu\.mhttu\.cc|\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?)/i, "https://tu.mwzu.cc");
   }
 
   decryptImageBuffer(buffer) {
@@ -93,15 +98,18 @@ class ManWaBaKevin extends ComicSource {
   }
 
   imageLoadConfig(url) {
-    return {
+    const config = {
       url: this.normalizeImageUrl(url),
       headers: {
         "User-Agent": this.headers["User-Agent"],
         "Referer": "https://manwali.cc/",
         "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
       },
+      // 封面与章节图同为 AES 加密，统一在此解密。
       onResponse: (buffer) => this.decryptImageBuffer(buffer),
     };
+    // 按 Venera 规范返回 ImageLoadingConfig 实例（运行时若无此构造器则退回普通对象）。
+    return typeof ImageLoadingConfig === "function" ? new ImageLoadingConfig(config) : config;
   }
 
   parseComic(c) {
