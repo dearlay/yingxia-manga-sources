@@ -16,7 +16,7 @@ class ManWaBaKevin extends ComicSource {
   // unique id of the source
   key = "manwaba_kevin";
 
-  version = "1.0.2";
+  version = "1.0.3";
 
   minAppVersion = "1.6.0";
 
@@ -41,6 +41,11 @@ class ManWaBaKevin extends ComicSource {
         { value: "1", text: "mwuu.cc" },
       ],
       default: "0",
+    },
+    coverProxy: {
+      title: "封面解密代理地址（留空直连，映匣修复封面解密后可留空）",
+      type: "input",
+      default: "",
     },
   };
 
@@ -218,6 +223,17 @@ class ManWaBaKevin extends ComicSource {
       return { images };
     },
     onImageLoad: (url, comicId, epId) => this.imageLoadConfig(url),
-    onThumbnailLoad: (url) => this.imageLoadConfig(url),
+    onThumbnailLoad: (url) => {
+      // 映匣封面路径丢弃 onResponse，加密封面真机占位；填了封面解密代理则改走代理返回明文图。
+      let proxy = "";
+      try { proxy = String(this.loadSetting("coverProxy") || "").trim().replace(/\/+$/, ""); } catch (e) {}
+      if (proxy) {
+        return {
+          url: proxy + "/cover?src=manwa&u=" + encodeURIComponent(this.normalizeImageUrl(url)),
+          headers: { "User-Agent": this.headers["User-Agent"] },
+        };
+      }
+      return this.imageLoadConfig(url);
+    },
   };
 }
